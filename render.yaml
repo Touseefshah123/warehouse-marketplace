@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: flx-backend
+    runtime: node
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: CLERK_SECRET_KEY
+        sync: false
+      - key: CLERK_API_BASE_URL
+        sync: false
+      - key: FRONTEND_BASE_URL
+        sync: false
+      - key: FRONTEND_SIGNUP_PATH
+        sync: false
+      - key: CLERK_INVITE_EXPIRES_IN_DAYS
+        sync: false
+      - key: CLERK_INVITE_NOTIFY
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_UPLOAD_FOLDER
+        sync: false
+      - key: CLOUDINARY_UPLOAD_RESOURCE_TYPE
+        sync: false
+      - key: MAIL_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false

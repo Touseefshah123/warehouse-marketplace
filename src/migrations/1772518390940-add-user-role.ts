@@ -1,0 +1,126 @@
+import { MigrationInterface, QueryRunner } from "typeorm";
+
+export class AddUserRole1772518390940 implements MigrationInterface {
+    name = 'AddUserRole1772518390940'
+
+    public async up(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`ALTER TABLE "iqama_holder" DROP CONSTRAINT "FK_iqama_holder_userId"`);
+        await queryRunner.query(`ALTER TABLE "buyer_storage_type_preferences" DROP CONSTRAINT "FK_buyer_storage_type_preferences_buyerId"`);
+        await queryRunner.query(`ALTER TABLE "listing_image" DROP CONSTRAINT "FK_listing_image_listingId"`);
+        await queryRunner.query(`ALTER TABLE "booking_price_breakdown" DROP CONSTRAINT "FK_booking_price_breakdown_bookingId"`);
+        await queryRunner.query(`ALTER TABLE "booking_payment" DROP CONSTRAINT "FK_booking_payment_bookingId"`);
+        await queryRunner.query(`ALTER TABLE "booking" DROP CONSTRAINT "FK_booking_buyerId"`);
+        await queryRunner.query(`ALTER TABLE "booking" DROP CONSTRAINT "FK_booking_listingId"`);
+        await queryRunner.query(`ALTER TABLE "listing" DROP CONSTRAINT "FK_listing_sellerId"`);
+        await queryRunner.query(`ALTER TABLE "seller_storage_types" DROP CONSTRAINT "FK_seller_storage_types_sellerId"`);
+        await queryRunner.query(`ALTER TABLE "seller_services" DROP CONSTRAINT "FK_seller_services_sellerId"`);
+        await queryRunner.query(`ALTER TABLE "seller" DROP CONSTRAINT "FK_seller_ownerId"`);
+        await queryRunner.query(`ALTER TABLE "seller" DROP CONSTRAINT "FK_seller_businessId"`);
+        await queryRunner.query(`ALTER TABLE "business" DROP CONSTRAINT "FK_business_buyerId"`);
+        await queryRunner.query(`ALTER TABLE "buyer" DROP CONSTRAINT "FK_buyer_ownerId"`);
+        await queryRunner.query(`ALTER TABLE "citizen_holder" DROP CONSTRAINT "FK_citizen_holder_userId"`);
+        await queryRunner.query(`ALTER TABLE "users" DROP CONSTRAINT "FK_users_verifiedById"`);
+        await queryRunner.query(`ALTER TABLE "visa_holder" DROP CONSTRAINT "FK_visa_holder_userId"`);
+        await queryRunner.query(`ALTER TABLE "seller_team_member" DROP CONSTRAINT "FK_seller_team_member_businessId"`);
+        await queryRunner.query(`ALTER TABLE "seller_team_member" DROP CONSTRAINT "FK_seller_team_member_userId"`);
+        await queryRunner.query(`ALTER TABLE "business_team_member" DROP CONSTRAINT "FK_business_team_member_businessId"`);
+        await queryRunner.query(`ALTER TABLE "business_team_member" DROP CONSTRAINT "FK_business_team_member_userId"`);
+        await queryRunner.query(`ALTER TABLE "booking_status_history" DROP CONSTRAINT "FK_booking_status_history_bookingId"`);
+        await queryRunner.query(`ALTER TABLE "booking_status_history" DROP CONSTRAINT "FK_booking_status_history_changedBy"`);
+        await queryRunner.query(`ALTER TABLE "users" RENAME COLUMN "citizenId" TO "role"`);
+        await queryRunner.query(`ALTER TABLE "iqama_holder" ADD CONSTRAINT "UQ_0eecf43425c20932b130cf12d6a" UNIQUE ("userId")`);
+        await queryRunner.query(`ALTER TABLE "booking_price_breakdown" ADD CONSTRAINT "UQ_ccaa2aba71414bcf46f4ecd7b7b" UNIQUE ("bookingId")`);
+        await queryRunner.query(`COMMENT ON COLUMN "booking_payment"."cardholderName" IS 'encrypted'`);
+        await queryRunner.query(`COMMENT ON COLUMN "booking_payment"."cardNumber" IS 'encrypted/tokenized'`);
+        await queryRunner.query(`ALTER TABLE "business" ADD CONSTRAINT "UQ_f3b0d2f8828a8a50435c5ee87df" UNIQUE ("buyerId")`);
+        await queryRunner.query(`ALTER TABLE "citizen_holder" ADD CONSTRAINT "UQ_b863a9ae5c36b7b31d775348d80" UNIQUE ("userId")`);
+        await queryRunner.query(`ALTER TABLE "users" DROP COLUMN "role"`);
+        await queryRunner.query(`CREATE TYPE "public"."users_role_enum" AS ENUM('BUYER', 'SELLER', 'ADMIN')`);
+        await queryRunner.query(`ALTER TABLE "users" ADD "role" "public"."users_role_enum" NOT NULL DEFAULT 'BUYER'`);
+        await queryRunner.query(`ALTER TABLE "visa_holder" ADD CONSTRAINT "UQ_5d360afc962850936ccf697fad0" UNIQUE ("userId")`);
+        await queryRunner.query(`ALTER TABLE "iqama_holder" ADD CONSTRAINT "FK_0eecf43425c20932b130cf12d6a" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "buyer_storage_type_preferences" ADD CONSTRAINT "FK_115febfa638925af0cadb6293f3" FOREIGN KEY ("buyerId") REFERENCES "buyer"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "listing_image" ADD CONSTRAINT "FK_b0d09774d741ddf347b214b95e0" FOREIGN KEY ("listingId") REFERENCES "listing"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "booking_price_breakdown" ADD CONSTRAINT "FK_ccaa2aba71414bcf46f4ecd7b7b" FOREIGN KEY ("bookingId") REFERENCES "booking"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "booking_payment" ADD CONSTRAINT "FK_1596f2a220a6f0de03d6be95889" FOREIGN KEY ("bookingId") REFERENCES "booking"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "booking" ADD CONSTRAINT "FK_ab6f4bd2c7c6574aff663cc10f3" FOREIGN KEY ("buyerId") REFERENCES "buyer"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "booking" ADD CONSTRAINT "FK_c3df1780eccf7f9db2c7d2000cb" FOREIGN KEY ("listingId") REFERENCES "listing"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "listing" ADD CONSTRAINT "FK_c4307d9d9d24454eb434e66b16e" FOREIGN KEY ("sellerId") REFERENCES "seller"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "seller_storage_types" ADD CONSTRAINT "FK_6af4833014247f5a0b26d4c92ff" FOREIGN KEY ("sellerId") REFERENCES "seller"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "seller_services" ADD CONSTRAINT "FK_2f1939b153e7770199a3bb0797e" FOREIGN KEY ("sellerId") REFERENCES "seller"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "seller" ADD CONSTRAINT "FK_282a5f4c9e676f01615573ea257" FOREIGN KEY ("ownerId") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "seller" ADD CONSTRAINT "FK_e56c1557a2810f50b7b0098c7f4" FOREIGN KEY ("businessId") REFERENCES "business"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "business" ADD CONSTRAINT "FK_f3b0d2f8828a8a50435c5ee87df" FOREIGN KEY ("buyerId") REFERENCES "buyer"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "buyer" ADD CONSTRAINT "FK_403be16a072787e3d986f451528" FOREIGN KEY ("ownerId") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "citizen_holder" ADD CONSTRAINT "FK_b863a9ae5c36b7b31d775348d80" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "users" ADD CONSTRAINT "FK_9f36b5a3f8aee243838a3ed62d9" FOREIGN KEY ("verifiedById") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "visa_holder" ADD CONSTRAINT "FK_5d360afc962850936ccf697fad0" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "seller_team_member" ADD CONSTRAINT "FK_b00fbaf130986e3e2ded9713c2f" FOREIGN KEY ("businessId") REFERENCES "business"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "seller_team_member" ADD CONSTRAINT "FK_9dccf4431d80fedbc917fbb7510" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "business_team_member" ADD CONSTRAINT "FK_2f193f313ff87fce82425b4af5f" FOREIGN KEY ("businessId") REFERENCES "business"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "business_team_member" ADD CONSTRAINT "FK_e02acc9250b2e2226c0079b5665" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "booking_status_history" ADD CONSTRAINT "FK_12ab296e8919ed2a8aa92cf53b4" FOREIGN KEY ("bookingId") REFERENCES "booking"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "booking_status_history" ADD CONSTRAINT "FK_0d78bbf2d8d96fb872a99dcf21a" FOREIGN KEY ("changedBy") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+    }
+
+    public async down(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`ALTER TABLE "booking_status_history" DROP CONSTRAINT "FK_0d78bbf2d8d96fb872a99dcf21a"`);
+        await queryRunner.query(`ALTER TABLE "booking_status_history" DROP CONSTRAINT "FK_12ab296e8919ed2a8aa92cf53b4"`);
+        await queryRunner.query(`ALTER TABLE "business_team_member" DROP CONSTRAINT "FK_e02acc9250b2e2226c0079b5665"`);
+        await queryRunner.query(`ALTER TABLE "business_team_member" DROP CONSTRAINT "FK_2f193f313ff87fce82425b4af5f"`);
+        await queryRunner.query(`ALTER TABLE "seller_team_member" DROP CONSTRAINT "FK_9dccf4431d80fedbc917fbb7510"`);
+        await queryRunner.query(`ALTER TABLE "seller_team_member" DROP CONSTRAINT "FK_b00fbaf130986e3e2ded9713c2f"`);
+        await queryRunner.query(`ALTER TABLE "visa_holder" DROP CONSTRAINT "FK_5d360afc962850936ccf697fad0"`);
+        await queryRunner.query(`ALTER TABLE "users" DROP CONSTRAINT "FK_9f36b5a3f8aee243838a3ed62d9"`);
+        await queryRunner.query(`ALTER TABLE "citizen_holder" DROP CONSTRAINT "FK_b863a9ae5c36b7b31d775348d80"`);
+        await queryRunner.query(`ALTER TABLE "buyer" DROP CONSTRAINT "FK_403be16a072787e3d986f451528"`);
+        await queryRunner.query(`ALTER TABLE "business" DROP CONSTRAINT "FK_f3b0d2f8828a8a50435c5ee87df"`);
+        await queryRunner.query(`ALTER TABLE "seller" DROP CONSTRAINT "FK_e56c1557a2810f50b7b0098c7f4"`);
+        await queryRunner.query(`ALTER TABLE "seller" DROP CONSTRAINT "FK_282a5f4c9e676f01615573ea257"`);
+        await queryRunner.query(`ALTER TABLE "seller_services" DROP CONSTRAINT "FK_2f1939b153e7770199a3bb0797e"`);
+        await queryRunner.query(`ALTER TABLE "seller_storage_types" DROP CONSTRAINT "FK_6af4833014247f5a0b26d4c92ff"`);
+        await queryRunner.query(`ALTER TABLE "listing" DROP CONSTRAINT "FK_c4307d9d9d24454eb434e66b16e"`);
+        await queryRunner.query(`ALTER TABLE "booking" DROP CONSTRAINT "FK_c3df1780eccf7f9db2c7d2000cb"`);
+        await queryRunner.query(`ALTER TABLE "booking" DROP CONSTRAINT "FK_ab6f4bd2c7c6574aff663cc10f3"`);
+        await queryRunner.query(`ALTER TABLE "booking_payment" DROP CONSTRAINT "FK_1596f2a220a6f0de03d6be95889"`);
+        await queryRunner.query(`ALTER TABLE "booking_price_breakdown" DROP CONSTRAINT "FK_ccaa2aba71414bcf46f4ecd7b7b"`);
+        await queryRunner.query(`ALTER TABLE "listing_image" DROP CONSTRAINT "FK_b0d09774d741ddf347b214b95e0"`);
+        await queryRunner.query(`ALTER TABLE "buyer_storage_type_preferences" DROP CONSTRAINT "FK_115febfa638925af0cadb6293f3"`);
+        await queryRunner.query(`ALTER TABLE "iqama_holder" DROP CONSTRAINT "FK_0eecf43425c20932b130cf12d6a"`);
+        await queryRunner.query(`ALTER TABLE "visa_holder" DROP CONSTRAINT "UQ_5d360afc962850936ccf697fad0"`);
+        await queryRunner.query(`ALTER TABLE "users" DROP COLUMN "role"`);
+        await queryRunner.query(`DROP TYPE "public"."users_role_enum"`);
+        await queryRunner.query(`ALTER TABLE "users" ADD "role" character varying`);
+        await queryRunner.query(`ALTER TABLE "citizen_holder" DROP CONSTRAINT "UQ_b863a9ae5c36b7b31d775348d80"`);
+        await queryRunner.query(`ALTER TABLE "business" DROP CONSTRAINT "UQ_f3b0d2f8828a8a50435c5ee87df"`);
+        await queryRunner.query(`COMMENT ON COLUMN "booking_payment"."cardNumber" IS NULL`);
+        await queryRunner.query(`COMMENT ON COLUMN "booking_payment"."cardholderName" IS NULL`);
+        await queryRunner.query(`ALTER TABLE "booking_price_breakdown" DROP CONSTRAINT "UQ_ccaa2aba71414bcf46f4ecd7b7b"`);
+        await queryRunner.query(`ALTER TABLE "iqama_holder" DROP CONSTRAINT "UQ_0eecf43425c20932b130cf12d6a"`);
+        await queryRunner.query(`ALTER TABLE "users" RENAME COLUMN "role" TO "citizenId"`);
+        await queryRunner.query(`ALTER TABLE "booking_status_history" ADD CONSTRAINT "FK_booking_status_history_changedBy" FOREIGN KEY ("changedBy") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "booking_status_history" ADD CONSTRAINT "FK_booking_status_history_bookingId" FOREIGN KEY ("bookingId") REFERENCES "booking"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "business_team_member" ADD CONSTRAINT "FK_business_team_member_userId" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "business_team_member" ADD CONSTRAINT "FK_business_team_member_businessId" FOREIGN KEY ("businessId") REFERENCES "business"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "seller_team_member" ADD CONSTRAINT "FK_seller_team_member_userId" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "seller_team_member" ADD CONSTRAINT "FK_seller_team_member_businessId" FOREIGN KEY ("businessId") REFERENCES "business"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "visa_holder" ADD CONSTRAINT "FK_visa_holder_userId" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "users" ADD CONSTRAINT "FK_users_verifiedById" FOREIGN KEY ("verifiedById") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "citizen_holder" ADD CONSTRAINT "FK_citizen_holder_userId" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "buyer" ADD CONSTRAINT "FK_buyer_ownerId" FOREIGN KEY ("ownerId") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "business" ADD CONSTRAINT "FK_business_buyerId" FOREIGN KEY ("buyerId") REFERENCES "buyer"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "seller" ADD CONSTRAINT "FK_seller_businessId" FOREIGN KEY ("businessId") REFERENCES "business"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "seller" ADD CONSTRAINT "FK_seller_ownerId" FOREIGN KEY ("ownerId") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "seller_services" ADD CONSTRAINT "FK_seller_services_sellerId" FOREIGN KEY ("sellerId") REFERENCES "seller"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "seller_storage_types" ADD CONSTRAINT "FK_seller_storage_types_sellerId" FOREIGN KEY ("sellerId") REFERENCES "seller"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "listing" ADD CONSTRAINT "FK_listing_sellerId" FOREIGN KEY ("sellerId") REFERENCES "seller"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "booking" ADD CONSTRAINT "FK_booking_listingId" FOREIGN KEY ("listingId") REFERENCES "listing"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "booking" ADD CONSTRAINT "FK_booking_buyerId" FOREIGN KEY ("buyerId") REFERENCES "buyer"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "booking_payment" ADD CONSTRAINT "FK_booking_payment_bookingId" FOREIGN KEY ("bookingId") REFERENCES "booking"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "booking_price_breakdown" ADD CONSTRAINT "FK_booking_price_breakdown_bookingId" FOREIGN KEY ("bookingId") REFERENCES "booking"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "listing_image" ADD CONSTRAINT "FK_listing_image_listingId" FOREIGN KEY ("listingId") REFERENCES "listing"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "buyer_storage_type_preferences" ADD CONSTRAINT "FK_buyer_storage_type_preferences_buyerId" FOREIGN KEY ("buyerId") REFERENCES "buyer"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "iqama_holder" ADD CONSTRAINT "FK_iqama_holder_userId" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+    }
+
+}

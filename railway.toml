@@ -1,0 +1,5 @@
+[build]
+buildCommand = "npm install --include=dev && npm run build"
+
+[deploy]
+startCommand = "npm run migration:run && npm run start:prod"

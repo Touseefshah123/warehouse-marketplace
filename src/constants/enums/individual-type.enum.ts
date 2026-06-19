@@ -1,0 +1,5 @@
+export enum IndividualType {
+  IQAMA_HOLDER = 'IQAMA_HOLDER',
+  BUSINESS_VISA = 'BUSINESS_VISA',
+  SAUDI_CITIZEN = 'SAUDI_CITIZEN',
+}

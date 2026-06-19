@@ -1,0 +1,11 @@
+export enum BuyerTypes {
+  INDIVIDUAL = 'INDIVIDUAL',
+  BUSINESS = 'BUSINESS',
+}
+
+export enum UserTypes {
+  INDIVIDUAL = 'INDIVIDUAL',
+  BUSINESS = 'BUSINESS',
+  SELLER = 'SELLER',
+  TEAM_MEMBER = 'TEAM_MEMBER',
+}
